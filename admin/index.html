@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html data-static-demo="1" lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кабинет владельца — Да, Брей</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="admin-brand">
+        <img src="../assets/logo.svg" alt="" width="36" height="36">
+        <div>
+          <strong>Да, Брей — Кабинет владельца</strong>
+          <small id="mode-badge">Редактирование прайса, фото и контактов</small>
+        </div>
+      </div>
+      <div class="admin-actions">
+        <a class="btn-secondary" href="../index.html">Открыть сайт</a>
+        <button id="reset-demo-btn" class="btn-secondary" type="button" hidden>Сбросить демо</button>
+        <button id="logout-btn" class="btn-secondary" type="button" hidden>Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="auth-gate" class="auth-shell" hidden>
+    <div class="auth-card">
+      <h1 id="auth-title">Вход в кабинет</h1>
+      <p id="auth-desc" class="muted">Введите пароль владельца или одноразовый ключ активации.</p>
+      <form id="auth-form" class="stack">
+        <label id="invite-wrap" class="field" hidden>
+          <span>Ключ активации</span>
+          <input id="invite-key" type="text" autocomplete="off" placeholder="Одноразовый ключ">
+        </label>
+        <label class="field">
+          <span>Пароль</span>
+          <input id="admin-password" type="password" autocomplete="current-password" minlength="8" required>
+        </label>
+        <button class="btn-primary" type="submit">Войти в кабинет</button>
+        <p id="auth-status" class="status-msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <main id="admin-main" class="admin-wrap" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Профиль и контакты</h2>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          <span>Название барбершопа</span>
+          <input id="p-name" type="text">
+        </label>
+        <label class="field">
+          <span>Подпись в шапке</span>
+          <input id="p-profession" type="text">
+        </label>
+        <label class="field">
+          <span>Бейдж рейтинга</span>
+          <input id="p-status" type="text">
+        </label>
+        <label class="field">
+          <span>Адрес</span>
+          <input id="p-area" type="text">
+        </label>
+        <label class="field">
+          <span>График работы</span>
+          <input id="p-schedule" type="text">
+        </label>
+        <label class="field">
+          <span>Телефон</span>
+          <input id="p-phone" type="tel">
+        </label>
+        <label class="field">
+          <span>Telegram (ссылка)</span>
+          <input id="p-telegram" type="url" placeholder="https://t.me/Da_b_r_e_y">
+        </label>
+        <label class="field">
+          <span>WhatsApp (ссылка)</span>
+          <input id="p-whatsapp" type="url" placeholder="https://wa.me/79180243674">
+        </label>
+        <label class="field">
+          <span>MAX (ссылка)</span>
+          <input id="p-max" type="url">
+        </label>
+        <label class="field">
+          <span>Общая скидка на сайте, %</span>
+          <input id="p-discount" type="number" min="0" max="50" step="1">
+        </label>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <span>Активные мессенджеры для записи</span>
+        <div class="checks-row">
+          <label class="check-pill"><input id="ch-telegram" type="checkbox"> Telegram</label>
+          <label class="check-pill"><input id="ch-whatsapp" type="checkbox"> WhatsApp</label>
+          <label class="check-pill"><input id="ch-max" type="checkbox"> MAX</label>
+        </div>
+      </div>
+      <label class="field" style="margin-top:14px">
+        <span>О барбершопе</span>
+        <textarea id="p-about" rows="3"></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Первый экран (Hero)</h2>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          <span>Заголовок (часть 1)</span>
+          <input id="h-title" type="text">
+        </label>
+        <label class="field">
+          <span>Акцент заголовка</span>
+          <input id="h-accent" type="text">
+        </label>
+      </div>
+      <label class="field" style="margin-top:14px">
+        <span>Описание под заголовком</span>
+        <textarea id="h-description" rows="2"></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Услуги и прайс</h2>
+        <button id="add-service-btn" class="btn-secondary" type="button">+ Добавить услугу</button>
+      </div>
+      <div id="services-list" class="item-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Фотогалерея работ</h2>
+        <label class="btn-secondary" style="cursor:pointer">
+          + Загрузить фото (.webp)
+          <input id="gallery-upload" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+      <div id="gallery-list" class="item-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Отзывы гостей</h2>
+        <button id="add-review-btn" class="btn-secondary" type="button">+ Добавить отзыв</button>
+      </div>
+      <div id="reviews-list" class="item-list"></div>
+    </section>
+
+    <div class="save-bar">
+      <span id="save-state">Готово к сохранению</span>
+      <button id="save-all-btn" class="btn-primary" type="button">Сохранить изменения</button>
+    </div>
+  </main>
+
+  <script>
+(() => {
+function digitsOnly(value) {
+  return String(value ?? '').replace(/\D+/g, '');
+}
+function normalizeRuPhone(value) {
+  let d = digitsOnly(value);
+  if (!d) return '';
+  if (d.length === 10) d = '7' + d;
+  if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+  if (d.length !== 11 || !d.startsWith('7')) return '';
+  return `+${d}`;
+}
+function formatRuPhone(value) {
+  const norm = normalizeRuPhone(value);
+  if (!norm) return String(value ?? '').trim();
+  const d = norm.slice(1);
+  return `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9, 11)}`;
+}
+function telHref(value) {
+  const norm = normalizeRuPhone(value);
+  return norm ? `tel:${norm}` : '';
+}
+
+const DEFAULT_CONFIG = {
+  profile: {
+    name: 'Да, Брей',
+    profession: 'Барбершоп · Осн. 2021',
+    status: 'Хорошее место · 5.0 ★ (182 отзыва)',
+    area: 'Краснодар, ул. имени Валерия Гассия, 21, 1 этаж',
+    schedule: 'Ежедневно, 10:00–21:00',
+    phone: '+7 (918) 024-36-74',
+    whatsapp: '',
+    telegram: 'https://t.me/Da_b_r_e_y',
+    max: '',
+    channels: {
+      whatsapp: false,
+      telegram: true,
+      max: false,
+    },
+    about: 'Мужской барбершоп в микрорайоне Гидростроителей: точные фейды, оформление бороды, детские стрижки и спокойная мужская атмосфера без лишней суеты. Работаем ежедневно с 10:00 до 21:00 по предварительной записи.',
+    discountPercent: 0,
+  },
+  hero: {
+    title: 'Чёткая стрижка и',
+    accent: 'уверенный стиль',
+    description: 'Барбершоп на Валерия Гассия, 21 в Краснодаре. Подбираем форму под черты лица и рост волос, бережно работаем с детьми и держим 5.0 ★ по 182 отзывам гостей.',
+    image: 'assets/interior.webp',
+    imageAlt: 'Барбер за работой в зале барбершопа Да, Брей на улице Валерия Гассия, 21',
+    imageSmall: 'assets/hero.webp',
+  },
+  gallery: [
+    {
+      src: 'assets/fade-cut.webp',
+      alt: 'Чистый фейд и текстурная укладка — работа мастера барбершопа Да, Брей',
+    },
+    {
+      src: 'assets/beard-craft.webp',
+      alt: 'Детальное оформление бороды и окантовка опасной бритвой',
+    },
+    {
+      src: 'assets/hot-towel.webp',
+      alt: 'Ритуал с тёплым полотенцем и уход за кожей лица',
+    },
+    {
+      src: 'assets/station-tools.webp',
+      alt: 'Рабочее место барбера: японские ножницы, машинки и укладочные средства',
+    },
+  ],
+  reviews: [
+    {
+      name: 'Гость барбершопа',
+      task: 'Мужская стрижка · мастер Вячеслав',
+      quote: 'Хочу выразить огромную благодарность мастеру Вячеславу за его качественный, ответственный подход к своей работе и отличный итоговый результат! Стрижка получилась на 5+.',
+      src: '2ГИС',
+      source: '2gis',
+      link: 'https://2gis.ru/krasnodar/search/%D0%94%D0%B0%2C%20%D0%91%D1%80%D0%B5%D0%B9%20%D0%93%D0%B0%D1%81%D1%81%D0%B8%D1%8F%2021',
+    },
+    {
+      name: 'Постоянный клиент',
+      task: 'Стрижка · мастер Алёна',
+      quote: 'Я сам парикмахер, куда бы ни ходил моделью — всегда стригли плохо, но мастер Алёна подстригла меня так чётко, что я теперь хожу только к ней!',
+      src: '2ГИС',
+      source: '2gis',
+      link: 'https://2gis.ru/krasnodar/search/%D0%94%D0%B0%2C%20%D0%91%D1%80%D0%B5%D0%B9%20%D0%93%D0%B0%D1%81%D1%81%D0%B8%D1%8F%2021',
+    },
+    {
+      name: 'Клиент на Гассия',
+      task: 'Первый визит · мастер Владимир',
+      quote: 'Стригся у Владимира впервые. Всё очень круто! Приятная атмосфера, хорошая музыка, аккуратная работа и полезные советы по укладке.',
+      src: 'Яндекс Карты',
+      source: 'yandex',
+      link: 'https://yandex.ru/maps/org/krasnodar-da-brey/76975472744/reviews/',
+    },
+    {
+      name: 'Семейный визит',
+      task: 'Мужская и детская стрижка',
+      quote: 'Любимый барбершоп рядом с домом: мастера спокойно находят подход даже к ребёнку, администраторы быстро подбирают удобное окно.',
+      src: 'Яндекс Карты',
+      source: 'yandex',
+      link: 'https://yandex.ru/maps/org/krasnodar-da-brey/76975472744/reviews/',
+    },
+  ],
+  services: [
+    {
+      id: 'mens-haircut',
+      title: 'Мужская стрижка',
+      description: 'Консультация по форме, стрижка ножницами и машинкой, мытьё головы и укладка стайлингом.',
+      section: 'Стрижки',
+      category: 'Мужчинам',
+      duration: 'от',
+      price: 1400,
+      discountPercent: 0,
+    },
+    {
+      id: 'long-haircut',
+      title: 'Удлинённая стрижка',
+      description: 'Точная работа ножницами с объёмом и текстурой для волос средней и большой длины.',
+      section: 'Стрижки',
+      category: 'Мужчинам',
+      duration: 'от',
+      price: 1600,
+      discountPercent: 0,
+    },
+    {
+      id: 'clipper-cut',
+      title: 'Стрижка машинкой',
+      description: 'Чёткая форма одной или несколькими насадками, аккуратная окантовка и мытьё головы.',
+      section: 'Стрижки',
+      category: 'Мужчинам',
+      duration: 'от',
+      price: 1000,
+      discountPercent: 0,
+    },
+    {
+      id: 'kids-haircut',
+      title: 'Детская стрижка (до 10 лет)',
+      description: 'Спокойная работа мастера, который умеет найти контакт с ребёнком, без слёз и спешки.',
+      section: 'Стрижки',
+      category: 'Детям',
+      duration: '60 мин',
+      price: 1100,
+      discountPercent: 0,
+    },
+    {
+      id: 'wash-style',
+      title: 'Мытьё и укладка волос',
+      description: 'Освежающее мытьё профессиональным шампунем, сушка феном и фиксация формы.',
+      section: 'Стрижки',
+      category: 'Уход',
+      duration: '25 мин',
+      price: 500,
+      discountPercent: 0,
+    },
+    {
+      id: 'beard-trim',
+      title: 'Оформление бороды',
+      description: 'Построение чёткой геометрии бороды и усов, окантовка контуров и подбор масла.',
+      section: 'Борода и бритьё',
+      category: 'Мужчинам',
+      duration: 'от',
+      price: 1100,
+      discountPercent: 0,
+    },
+    {
+      id: 'combo-cut-beard',
+      title: 'Комплекс: стрижка + борода',
+      description: 'Полный уход за один визит: мужская стрижка, моделирование бороды, мытьё и укладка.',
+      section: 'Борода и бритьё',
+      category: 'Все размеры',
+      duration: '90 мин',
+      price: 2300,
+      discountPercent: 0,
+    },
+    {
+      id: 'beard-camo',
+      title: 'Камуфляж бороды',
+      description: 'Естественное тонирование седины без резкой границы отрастания и эффекта окрашивания.',
+      section: 'Борода и бритьё',
+      category: 'Уход',
+      duration: '30 мин',
+      price: 1000,
+      discountPercent: 0,
+    },
+    {
+      id: 'head-camo',
+      title: 'Камуфляж седины (голова)',
+      description: 'Мягкое выравнивание оттенка волос специальным составом за 15–20 минут.',
+      section: 'Уход и детали',
+      category: 'Уход',
+      duration: 'от',
+      price: 1100,
+      discountPercent: 0,
+    },
+    {
+      id: 'black-mask',
+      title: 'Чёрная маска для лица',
+      description: 'Глубокое очищение пор и свежесть кожи после распаривания тёплым полотенцем.',
+      section: 'Уход и детали',
+      category: 'Уход',
+      duration: 'от',
+      price: 700,
+      discountPercent: 0,
+    },
+    {
+      id: 'wax-zone',
+      title: 'Восковая эпиляция (1 зона)',
+      description: 'Быстрое и чистое удаление нежелательных волос в области носа, ушей или межбровья.',
+      section: 'Уход и детали',
+      category: 'Уход',
+      duration: '15 мин',
+      price: 300,
+      discountPercent: 0,
+    },
+    {
+      id: 'eye-patches',
+      title: 'Патчи под глаза',
+      description: 'Экспресс-уход против следов усталости во время стрижки или бритья.',
+      section: 'Уход и детали',
+      category: 'Уход',
+      duration: '15 мин',
+      price: 300,
+      discountPercent: 0,
+    },
+  ],
+};
+
+const DEMO_STORAGE_KEY = 'krasnodar-da-brey-demo-profile-v1';
+function isStaticDemo() {
+  return typeof document !== 'undefined' && document.documentElement.hasAttribute('data-static-demo');
+}
+function cloneConfig(cfg) {
+  return JSON.parse(JSON.stringify(cfg));
+}
+function loadDemoConfig(defaultConfig) {
+  const fallback = cloneConfig(defaultConfig);
+  try {
+    const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    return {
+      ...fallback,
+      ...parsed,
+      profile: {
+        ...fallback.profile,
+        ...(parsed.profile || {}),
+        channels: {
+          ...fallback.profile.channels,
+          ...(parsed.profile?.channels || {}),
+        },
+      },
+      hero: {
+        ...fallback.hero,
+        ...(parsed.hero || {}),
+      },
+      gallery: Array.isArray(parsed.gallery) ? parsed.gallery : fallback.gallery,
+      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : fallback.reviews,
+      services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : fallback.services,
+    };
+  } catch {
+    return fallback;
+  }
+}
+function saveDemoConfig(config) {
+  window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(config));
+  return config;
+}
+function resetDemoConfig(defaultConfig) {
+  window.localStorage.removeItem(DEMO_STORAGE_KEY);
+  return cloneConfig(defaultConfig);
+}
+
+const authGate = document.getElementById('auth-gate');
+const adminMain = document.getElementById('admin-main');
+const authTitle = document.getElementById('auth-title');
+const authDesc = document.getElementById('auth-desc');
+const authForm = document.getElementById('auth-form');
+const inviteWrap = document.getElementById('invite-wrap');
+const inviteInput = document.getElementById('invite-key');
+const passwordInput = document.getElementById('admin-password');
+const authStatus = document.getElementById('auth-status');
+const modeBadge = document.getElementById('mode-badge');
+const resetDemoBtn = document.getElementById('reset-demo-btn');
+const logoutBtn = document.getElementById('logout-btn');
+const saveState = document.getElementById('save-state');
+const saveAllBtn = document.getElementById('save-all-btn');
+
+let state = cloneConfig(DEFAULT_CONFIG);
+let revision = 0;
+let needsActivation = false;
+
+function setStatus(text, isError = false) {
+  if (!saveState) return;
+  saveState.textContent = text;
+  saveState.classList.toggle('is-error', isError);
+}
+
+function escapeAttr(val) {
+  return String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function bindProfileInputs() {
+  const p = state.profile;
+  const h = state.hero;
+  document.getElementById('p-name').value = p.name || '';
+  document.getElementById('p-profession').value = p.profession || '';
+  document.getElementById('p-status').value = p.status || '';
+  document.getElementById('p-area').value = p.area || '';
+  document.getElementById('p-schedule').value = p.schedule || '';
+  document.getElementById('p-phone').value = p.phone || '';
+  document.getElementById('p-telegram').value = p.telegram || '';
+  document.getElementById('p-whatsapp').value = p.whatsapp || '';
+  document.getElementById('p-max').value = p.max || '';
+  document.getElementById('p-discount').value = Number(p.discountPercent || 0);
+  document.getElementById('p-about').value = p.about || '';
+
+  document.getElementById('ch-telegram').checked = Boolean(p.channels?.telegram);
+  document.getElementById('ch-whatsapp').checked = Boolean(p.channels?.whatsapp);
+  document.getElementById('ch-max').checked = Boolean(p.channels?.max);
+
+  document.getElementById('h-title').value = h.title || '';
+  document.getElementById('h-accent').value = h.accent || '';
+  document.getElementById('h-description').value = h.description || '';
+}
+
+function readProfileInputs() {
+  state.profile.name = document.getElementById('p-name').value.trim();
+  state.profile.profession = document.getElementById('p-profession').value.trim();
+  state.profile.status = document.getElementById('p-status').value.trim();
+  state.profile.area = document.getElementById('p-area').value.trim();
+  state.profile.schedule = document.getElementById('p-schedule').value.trim();
+  state.profile.phone = formatRuPhone(document.getElementById('p-phone').value.trim());
+  state.profile.telegram = document.getElementById('p-telegram').value.trim();
+  state.profile.whatsapp = document.getElementById('p-whatsapp').value.trim();
+  state.profile.max = document.getElementById('p-max').value.trim();
+  state.profile.discountPercent = Math.min(50, Math.max(0, Math.round(Number(document.getElementById('p-discount').value) || 0)));
+  state.profile.about = document.getElementById('p-about').value.trim();
+
+  state.profile.channels = {
+    telegram: document.getElementById('ch-telegram').checked,
+    whatsapp: document.getElementById('ch-whatsapp').checked,
+    max: document.getElementById('ch-max').checked,
+  };
+
+  state.hero.title = document.getElementById('h-title').value.trim();
+  state.hero.accent = document.getElementById('h-accent').value.trim();
+  state.hero.description = document.getElementById('h-description').value.trim();
+}
+
+function renderServices() {
+  const list = document.getElementById('services-list');
+  list.innerHTML = '';
+  state.services.forEach((svc, idx) => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-card-top">
+        <strong>Услуга #${idx + 1}</strong>
+        <button type="button" class="btn-danger" data-del-svc="${idx}">Удалить</button>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Название</span><input data-svc-key="title" data-idx="${idx}" value="${escapeAttr(svc.title)}"></label>
+        <label class="field"><span>Раздел</span><input data-svc-key="section" data-idx="${idx}" value="${escapeAttr(svc.section)}"></label>
+        <label class="field"><span>Подкатегория</span><input data-svc-key="category" data-idx="${idx}" value="${escapeAttr(svc.category)}"></label>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Цена (₽)</span><input type="number" min="0" data-svc-key="price" data-idx="${idx}" value="${Number(svc.price || 0)}"></label>
+        <label class="field"><span>Длительность / префикс</span><input data-svc-key="duration" data-idx="${idx}" value="${escapeAttr(svc.duration)}"></label>
+        <label class="field"><span>Скидка услуги, %</span><input type="number" min="0" max="50" data-svc-key="discountPercent" data-idx="${idx}" value="${Number(svc.discountPercent || 0)}"></label>
+      </div>
+      <label class="field"><span>Описание</span><input data-svc-key="description" data-idx="${idx}" value="${escapeAttr(svc.description)}"></label>
+    `;
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll('[data-svc-key]').forEach((input) => {
+    input.addEventListener('input', (e) => {
+      const i = Number(e.target.dataset.idx);
+      const k = e.target.dataset.svcKey;
+      state.services[i][k] = k === 'price' || k === 'discountPercent' ? Number(e.target.value || 0) : e.target.value;
+      setStatus('Есть несохранённые правки');
+    });
+  });
+
+  list.querySelectorAll('[data-del-svc]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      if (state.services.length <= 1) {
+        setStatus('Должна остаться хотя бы 1 услуга', true);
+        return;
+      }
+      state.services.splice(Number(e.target.dataset.delSvc), 1);
+      renderServices();
+      setStatus('Услуга удалена — нажмите «Сохранить изменения»');
+    });
+  });
+}
+
+function renderGallery() {
+  const list = document.getElementById('gallery-list');
+  list.innerHTML = '';
+  state.gallery.forEach((item, idx) => {
+    const src = item.src.startsWith('assets/') ? `../${item.src}` : item.src;
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-card-top">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img class="gallery-preview" src="${escapeAttr(src)}" alt="">
+          <strong>Фото #${idx + 1}</strong>
+        </div>
+        <button type="button" class="btn-danger" data-del-gal="${idx}">Удалить</button>
+      </div>
+      <label class="field"><span>Подпись (alt)</span><input data-gal-alt="${idx}" value="${escapeAttr(item.alt)}"></label>
+    `;
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll('[data-gal-alt]').forEach((input) => {
+    input.addEventListener('input', (e) => {
+      state.gallery[Number(e.target.dataset.galAlt)].alt = e.target.value;
+      setStatus('Есть несохранённые правки');
+    });
+  });
+
+  list.querySelectorAll('[data-del-gal]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      state.gallery.splice(Number(e.target.dataset.delGal), 1);
+      renderGallery();
+      setStatus('Фото удалено — нажмите «Сохранить изменения»');
+    });
+  });
+}
+
+function renderReviews() {
+  const list = document.getElementById('reviews-list');
+  list.innerHTML = '';
+  state.reviews.forEach((rev, idx) => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-card-top">
+        <strong>Отзыв #${idx + 1}</strong>
+        <button type="button" class="btn-danger" data-del-rev="${idx}">Удалить</button>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Автор</span><input data-rev-key="name" data-idx="${idx}" value="${escapeAttr(rev.name)}"></label>
+        <label class="field"><span>Услуга / мастер</span><input data-rev-key="task" data-idx="${idx}" value="${escapeAttr(rev.task)}"></label>
+        <label class="field"><span>Площадка (2ГИС / Яндекс Карты)</span><input data-rev-key="src" data-idx="${idx}" value="${escapeAttr(rev.src)}"></label>
+      </div>
+      <label class="field"><span>Текст отзыва</span><textarea rows="2" data-rev-key="quote" data-idx="${idx}">${escapeAttr(rev.quote)}</textarea></label>
+      <label class="field"><span>Ссылка (yandex.ru / 2gis.ru)</span><input type="url" data-rev-key="link" data-idx="${idx}" value="${escapeAttr(rev.link)}"></label>
+    `;
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll('[data-rev-key]').forEach((input) => {
+    input.addEventListener('input', (e) => {
+      const i = Number(e.target.dataset.idx);
+      const k = e.target.dataset.revKey;
+      state.reviews[i][k] = e.target.value;
+      if (k === 'src') {
+        state.reviews[i].source = /2gis|2гис/i.test(e.target.value) ? '2gis' : 'yandex';
+      }
+      setStatus('Есть несохранённые правки');
+    });
+  });
+
+  list.querySelectorAll('[data-del-rev]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      state.reviews.splice(Number(e.target.dataset.delRev), 1);
+      renderReviews();
+      setStatus('Отзыв удалён — нажмите «Сохранить изменения»');
+    });
+  });
+}
+
+async function compressToWebpBlob(file, maxSide = 1400, quality = 0.82) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close();
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Не удалось сжать фото'))), 'image/webp', quality);
+  });
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Ошибка чтения файла'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function renderAll() {
+  bindProfileInputs();
+  renderServices();
+  renderGallery();
+  renderReviews();
+}
+
+function bindEvents() {
+  ['ch-telegram', 'ch-whatsapp', 'ch-max'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      readProfileInputs();
+      setStatus('Канал обновлён — нажмите «Сохранить изменения»');
+    });
+  });
+
+  document.getElementById('add-service-btn')?.addEventListener('click', () => {
+    state.services.push({
+      id: `svc-${Date.now()}`,
+      title: 'Новая услуга',
+      description: 'Описание услуги барбершопа',
+      section: 'Стрижки',
+      category: 'Мужчинам',
+      duration: 'от',
+      price: 1200,
+      discountPercent: 0,
+    });
+    renderServices();
+    setStatus('Добавлена новая услуга — заполните и сохраните');
+  });
+
+  document.getElementById('add-review-btn')?.addEventListener('click', () => {
+    if (state.reviews.length >= 12) {
+      setStatus('Максимум 12 отзывов', true);
+      return;
+    }
+    state.reviews.push({
+      name: 'Гость',
+      task: 'Мужская стрижка',
+      quote: 'Отличная работа и спокойная атмосфера.',
+      src: 'Яндекс Карты',
+      source: 'yandex',
+      link: 'https://yandex.ru/maps/org/krasnodar-da-brey/76975472744/reviews/',
+    });
+    renderReviews();
+    setStatus('Добавлен отзыв — сохраните изменения');
+  });
+
+  document.getElementById('gallery-upload')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (state.gallery.length >= 12) {
+      setStatus('В галерее может быть максимум 12 фото', true);
+      return;
+    }
+    try {
+      setStatus('Сжимаем фото в WebP...');
+      const webpBlob = await compressToWebpBlob(file);
+      if (webpBlob.size > 2 * 1024 * 1024) {
+        setStatus('Файл превышает 2 МБ даже после сжатия', true);
+        return;
+      }
+      let src = '';
+      if (isStaticDemo()) {
+        src = await blobToDataUrl(webpBlob);
+      } else {
+        const res = await fetch('/api/upload', { method: 'POST', body: webpBlob });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Ошибка загрузки фото');
+        src = data.url;
+      }
+      state.gallery.push({ src, alt: `Работа барбершопа Да, Брей` });
+      renderGallery();
+      setStatus('Фото добавлено — нажмите «Сохранить изменения»');
+    } catch (err) {
+      setStatus(err?.message || 'Не удалось загрузить фото', true);
+    }
+  });
+
+  saveAllBtn?.addEventListener('click', async () => {
+    readProfileInputs();
+    if (!state.services.length || state.services.some((s) => !s.title.trim())) {
+      setStatus('У каждой услуги должно быть название', true);
+      return;
+    }
+
+    if (isStaticDemo()) {
+      saveDemoConfig(state);
+      setStatus('Сохранено в браузере (демо-режим)');
+      return;
+    }
+
+    setStatus('Сохраняем на сервер...');
+    try {
+      const res = await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ config: state, revision }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || 'Ошибка сохранения', true);
+        return;
+      }
+      state = data.config;
+      revision = data.revision;
+      setStatus(`Сохранено на сервере (версия ${revision})`);
+    } catch {
+      setStatus('Ошибка сети при сохранении', true);
+    }
+  });
+
+  resetDemoBtn?.addEventListener('click', () => {
+    state = resetDemoConfig(DEFAULT_CONFIG);
+    renderAll();
+    setStatus('Демо-данные сброшены к исходным');
+  });
+
+  logoutBtn?.addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '../login/';
+  });
+}
+
+async function init() {
+  bindEvents();
+
+  if (isStaticDemo()) {
+    modeBadge.textContent = 'Демо-кабинет · изменения сохраняются в этом браузере';
+    resetDemoBtn.hidden = false;
+    authGate.hidden = true;
+    adminMain.hidden = false;
+    state = loadDemoConfig(DEFAULT_CONFIG);
+    renderAll();
+    return;
+  }
+
+  try {
+    const meRes = await fetch('/api/me');
+    const me = await meRes.json();
+    if (!me.authenticated) {
+      needsActivation = !me.activated;
+      authGate.hidden = false;
+      adminMain.hidden = true;
+      inviteWrap.hidden = !needsActivation;
+      authTitle.textContent = needsActivation ? 'Активация кабинета' : 'Вход владельца';
+      authDesc.textContent = needsActivation
+        ? 'Введите одноразовый ключ и придумайте пароль (минимум 8 символов).'
+        : 'Введите пароль от кабинета барбершопа.';
+      return;
+    }
+
+    logoutBtn.hidden = false;
+    authGate.hidden = true;
+    adminMain.hidden = false;
+    const cfgRes = await fetch('/api/config');
+    const cfgData = await cfgRes.json();
+    state = cfgData.config;
+    revision = Number(cfgData.revision || 0);
+    renderAll();
+  } catch {
+    setStatus('Не удалось загрузить данные кабинета', true);
+  }
+}
+
+authForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authStatus.textContent = 'Проверяем...';
+  const endpoint = needsActivation ? '/api/activate' : '/api/login';
+  const payload = needsActivation
+    ? { inviteKey: inviteInput.value.trim(), password: passwordInput.value }
+    : { password: passwordInput.value };
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      authStatus.textContent = data.error || 'Ошибка авторизации';
+      return;
+    }
+    window.location.reload();
+  } catch {
+    authStatus.textContent = 'Ошибка соединения с сервером';
+  }
+});
+
+init();
+})();
+</script>
+</body>
+</html>
